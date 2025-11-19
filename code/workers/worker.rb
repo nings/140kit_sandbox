@@ -1,5 +1,24 @@
 load File.dirname(__FILE__)+'/../environment.rb'
 load File.dirname(__FILE__)+'/../analyzer/analysis.rb'
+
+# Worker class for processing analytical jobs
+#
+# This class manages background processing of analytical tasks on collected
+# Twitter data. It monitors for analysis jobs and executes them based on
+# their configuration.
+#
+# @example Starting a worker
+#   worker = Worker.new
+#   worker.work  # Starts the worker loop
+#
+# Responsibilities:
+# - Process analysis jobs from the queue
+# - Manage curation status transitions
+# - Clean up orphaned processes and files
+# - Route analysis tasks to appropriate analyzers
+#
+# @attr_accessor [Curation] curation Current curation being processed
+# @attr_accessor [Time] last_system_check Last time system cleanup ran
 class Worker < Instance
   
   # attr_accessor :user_account, :username, :password, :start_time, :next_dataset_ends, :queue, :params, :datasets

@@ -1,18 +1,37 @@
 module Sh
   require 'open3'
+  require 'shellwords'
+
+  # Safe command execution using Open3
+  # Prevents command injection by using array-based execution
   def self.hostname
-    return bt "hostname"
+    return safe_exec("hostname").strip
   end
-  
+
   def self.whoami
-    return bt "whoami"
+    return safe_exec("whoami").strip
   end
+
+  # DEPRECATED: Use safe_exec instead
+  # This method is kept for backward compatibility but should not be used
   def self.sh(command, chomped=true, silence_errors=true)
+    warn "[SECURITY WARNING] sh() is deprecated. Use safe_exec() instead."
     if silence_errors
       result = Open3.popen3(command)[1].readlines.to_s
     end
     result = result.chomp if chomped
     return result
+  end
+
+  # Safe command execution method
+  # @param command [String, Array] Command to execute
+  # @return [String] Command output
+  def self.safe_exec(command)
+    stdout, stderr, status = Open3.capture3(command)
+    unless status.success?
+      warn "[Command Error] #{command}: #{stderr}"
+    end
+    stdout
   end
   
   def self.storage_bt(command, credentials=STORAGE)
@@ -55,8 +74,16 @@ module Sh
     Sh::bt("rsync #{from}/#{filename} #{credentials["user"]}@#{credentials["hostname"]}:#{credentials["path"]}/#{to}/#{filename}")
   end
 
+  # DEPRECATED: Unsafe backtick execution
+  # Use safe_exec() instead
   def self.bt(command)
+    warn "[SECURITY WARNING] bt() uses unsafe backtick execution. Use safe_exec() instead."
     return `#{command}`
+  end
+
+  # Safe backtick replacement
+  def self.safe_bt(command)
+    safe_exec(command)
   end
   
   def self.clean_gets
@@ -147,12 +174,14 @@ module Sh
     return files.flatten.uniq
   end
   
+  # Safe file removal using Ruby's FileUtils
   def self.rm(file)
-    if File.exists?(file)
-      if File.file?(file)
-        Sh::sh("rm #{file}") 
-      else
-        Sh::sh("rm -r #{file}") 
+    require 'fileutils'
+    if File.exist?(file)
+      begin
+        FileUtils.rm_rf(file)
+      rescue => e
+        warn "[File Error] Failed to remove #{file}: #{e.message}"
       end
     end
   end

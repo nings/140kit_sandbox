@@ -1,4 +1,26 @@
 load File.dirname(__FILE__)+'/../environment.rb'
+
+# Filter class for collecting Twitter streaming data
+#
+# This class manages the Twitter Streaming API connection and collects tweets
+# based on various criteria (keywords, users, locations).
+#
+# @example Starting a filter
+#   filter = Filter.new
+#   filter.filt  # Starts the streaming process
+#
+# @note Twitter deprecated Basic Authentication in 2010.
+#       This code needs to be updated to use OAuth tokens.
+#
+# @attr_accessor [AuthUser] user_account The Twitter account used for streaming
+# @attr_accessor [String] username Twitter username
+# @attr_accessor [String] password Twitter password (DEPRECATED: use OAuth)
+# @attr_accessor [Time] next_dataset_ends When the next dataset ends
+# @attr_accessor [Array] queue Tweet queue for batch processing
+# @attr_accessor [Hash] params Streaming parameters
+# @attr_accessor [Array<Dataset>] datasets Active datasets being collected
+# @attr_accessor [Time] start_time When the current collection started
+# @attr_accessor [String] scrape_type Type of scraping (track/follow/locations)
 class Filter < Instance
 
   $max_track_ids = lambda{Setting.first(:name => "max_track_ids").value} rescue 10000
@@ -133,27 +155,46 @@ class Filter < Instance
           end
         end
       end
-    rescue  Exception => e
-      f = File.open("error.log", "a+")
-      f.write(Time.now)
-      f.write(e.message+"\n")
-      f.write(e.backtrace.inspect+"\n")
-      puts "Filter encountered an error - it has been written to file."
-      datasets = @datasets
-      time = @start_time
-      need_to_stop = touch_and_check_for_finished
-      client.stop if add_datasets || need_to_stop
-      print "^"
-      if time+$rsync_interval.call < Time.now
-        Thread.new do
-          print "[]"
-          rsync_previous_files(datasets, time)
+    rescue StandardError => e
+      # Improved error handling with proper logging
+      log_error(e, "Filter collection error")
+
+      # Cleanup and try to save what we have
+      begin
+        datasets = @datasets
+        time = @start_time
+        need_to_stop = touch_and_check_for_finished
+        client.stop if add_datasets || need_to_stop
+        print "^"
+
+        if time && time + $rsync_interval.call < Time.now
+          Thread.new do
+            print "[]"
+            rsync_previous_files(datasets, time)
+          end
+          @start_time = Time.now
         end
-        @start_time = Time.now
+      rescue => cleanup_error
+        log_error(cleanup_error, "Error during cleanup")
       end
     end
   end
-  
+
+  # Centralized error logging
+  # @param error [Exception] The error to log
+  # @param context [String] Context information
+  def log_error(error, context = "Unknown context")
+    require 'logger'
+    logger = Logger.new("#{DIR}/log/filter_errors.log", 'weekly')
+    logger.error("#{context}: #{error.class} - #{error.message}")
+    logger.error("Backtrace:\n\t#{error.backtrace.join("\n\t")}")
+    puts "[ERROR] #{context}: #{error.message} (see log for details)"
+  rescue => log_err
+    # Fallback if logging fails
+    STDERR.puts "[CRITICAL] Logging failed: #{log_err.message}"
+    STDERR.puts "Original error: #{error.message}"
+  end
+
   def touch_and_check_for_finished
     @datasets.each do |dataset|
       dataset.updated_at = Time.now
@@ -380,6 +421,8 @@ class Filter < Instance
   
 end
 
+# Initialize and start the filter
 filter = Filter.new
-filter.username = "dgaff"
+# Removed hardcoded username - it will be assigned from available AuthUser accounts
+# filter.username is now dynamically assigned in assign_user_account method
 filter.filt

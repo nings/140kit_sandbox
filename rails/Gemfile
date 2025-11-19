@@ -1,19 +1,21 @@
 source 'https://rubygems.org'
 
-gem 'rails', '3.2.1'
+# SECURITY NOTE: Rails 3.2.1 has critical security vulnerabilities
+# Consider upgrading to Rails 7.x for production use
+# This is kept at 3.2.x for compatibility, but should be upgraded ASAP
+gem 'rails', '~> 3.2.22'  # At least use the latest 3.2.x patch version
 
-# Bundle edge Rails instead:
-# gem 'rails', :git => 'git://github.com/rails/rails.git'
+# Core dependencies
 gem 'RedCloth'
 gem 'require_all'
-gem 'mysql2'
+gem 'mysql2', '~> 0.3.21'  # Compatible with Rails 3.2
 gem 'slim'
 gem 'omniauth-twitter'
-gem "will_paginate", "~> 3.0.pre2"
-gem 'ruby-debug19'
-gem 'twitter'
-# useful_class_extensions causes 500 page to show instead of backtrace in development environment
-# gem 'useful_class_extensions', '~> 0.0.6'
+gem "will_paginate", "~> 3.1"  # Updated version
+gem 'twitter', '~> 5.17'  # Compatible version for Rails 3.2
+
+# Security
+gem 'bcrypt', '~> 3.1'  # For secure password hashing
 
 # Gems used only for assets and not required
 # in production environments by default.

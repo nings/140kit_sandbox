@@ -1,0 +1,30 @@
+# Database configuration example
+# Copy this file to database.yml and update with your settings
+# SECURITY: Never commit database.yml with real credentials to git
+
+production:
+  adapter: mysql
+  host: localhost
+  port: 3306
+  database: 140kit_production
+  username: your_mysql_username
+  password: your_mysql_password
+  encoding: utf8
+
+development:
+  adapter: mysql
+  host: localhost
+  port: 3306
+  database: 140kit_development
+  username: your_mysql_username
+  password: your_mysql_password
+  encoding: utf8
+
+test:
+  adapter: mysql
+  host: localhost
+  port: 3306
+  database: 140kit_test
+  username: your_mysql_username
+  password: your_mysql_password
+  encoding: utf8

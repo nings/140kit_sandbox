@@ -1,6 +1,7 @@
+source 'https://rubygems.org'
+
 group :core do
-  source 'http://rubygems.org'
-  source 'http://gems.github.com'
+  # DataMapper ORM
   gem 'dm-aggregates'
   gem 'dm-chunked_query'
   gem 'dm-core'
@@ -9,30 +10,42 @@ group :core do
   gem 'dm-sqlite-adapter'
   gem 'dm-sweatshop'
   gem 'dm-types'
-  gem 'dm-zone-types'  
-  gem 'daemons'
+  gem 'dm-zone-types'
   gem 'dm-validations'
-  gem 'eventmachine', '1.0.0.beta.4'
+
+  # Security
+  gem 'bcrypt', '~> 3.1'  # For password encryption
+
+  # Background processing
+  gem 'daemons'
+  gem 'eventmachine', '~> 1.2'  # Updated to stable version
   gem 'em-http-request', :require => 'em-http'
+
+  # Utilities
   gem 'geokit'
   gem 'htmlentities'
-  gem 'jeweler'#, '1.5.2'
   gem 'json'
   gem 'mechanize'
-  gem 'mocha'
   gem 'nokogiri'
   gem 'ntp'
-  gem 'oauth'
-  gem 'mysql2'
-  gem 'spicycode-rcov'
+  gem 'oauth', '~> 0.6'
+  gem 'mysql2', '~> 0.5'
   gem 'RedCloth'
-  gem 'rdebug'
-  gem 'rspec', '1.3.1'
   gem 'useful_class_extensions'
-  gem 'tweetstream', '1.1.2'
-  gem 'twitter'
   gem 'unicode'
-  gem 'yajl-ruby'
+  gem 'yajl-ruby', require: 'yajl'
+
+  # Twitter API (Note: Basic auth is deprecated, consider OAuth tokens)
+  gem 'tweetstream', '~> 2.6'  # Updated version
+  gem 'twitter', '~> 7.0'  # Updated to modern version
+
+  # Testing
+  gem 'rspec', '~> 3.12'  # Updated to modern version
+  gem 'mocha'
+
+  # Development tools
+  gem 'pry'  # Better debugging than rdebug
+  gem 'simplecov', require: false, group: :test  # Code coverage
 end
 
 group :raw_csv do
